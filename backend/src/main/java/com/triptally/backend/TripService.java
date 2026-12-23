@@ -14,11 +14,14 @@ public class TripService {
 
     private final TripRepository tripRepository;
     private final ExpenseRepository expenseRepository;
+    private final ItineraryRepository itineraryRepository;
 
     public TripService(TripRepository tripRepository,
-                       ExpenseRepository expenseRepository) {
+                       ExpenseRepository expenseRepository,
+                       ItineraryRepository itineraryRepository) {
         this.tripRepository = tripRepository;
         this.expenseRepository = expenseRepository;
+        this.itineraryRepository = itineraryRepository;
     }
 
     public Trip requireTrip(Long id) {
@@ -49,6 +52,7 @@ public class TripService {
     public void delete(Long id) {
         Trip trip = requireTrip(id);
         expenseRepository.deleteByTrip_Id(id);
+        itineraryRepository.deleteByTrip_Id(id);
         tripRepository.delete(trip);
     }
 }
