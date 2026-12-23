@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta
+    name="description"
+    content="TripTally — travel planning and expense tracking."
+  >
+
+  <title>TripTally | Travel & Budget Planner</title>
+
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+
+<body>
+  <header class="site-header">
+    <a href="#" class="logo" aria-label="TripTally home">
+      <span class="logo-icon" aria-hidden="true">T</span>
+      <span>TripTally<span class="logo-dot">.</span></span>
+    </a>
+
+    <nav aria-label="Main navigation">
+      <a href="#planner">Plan a trip</a>
+      <a href="#itinerary">Itinerary</a>
+      <a href="#expenses">Expenses</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Introduction -->
+    <section class="intro">
+      <div>
+        <p class="eyebrow">A LITTLE PLANNING. A LOT MORE GOING.</p>
+
+        <h1>
+          Your next trip,<br>
+          <em>in balance.</em>
+        </h1>
+
+        <p class="intro-description">
+          Find your rhythm. Plan your days.
+          Keep track of every rupee.
+        </p>
+      </div>
+
+      <figure class="destination-card">
+        <img
+          src="https://upload.wikimedia.org/wikipedia/commons/7/7d/Colva_Beach%2C_Goa_%282%29.jpg"
+          alt="Beach umbrellas beside the sea at Colva Beach, Goa"
+          width="788"
+          height="590"
+        >
+
+        <figcaption>
+          <p>DESTINATION INSPIRATION</p>
+          <h2>Goa, India</h2>
+          <span>Slow mornings. Saltwater afternoons.</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- Inline chatbot: expands without hiding page content -->
+    <details class="chat-widget" id="chat-widget">
+      <summary>
+        <span class="assistant-icon" aria-hidden="true">✦</span>
+
+        <span class="assistant-label">
+          <strong>Ask TripTally</strong>
+          <span>Ask anything, or get help with your next trip</span>
+        </span>
+
+        <span class="chat-toggle" aria-hidden="true"></span>
+      </summary>
+
+      <section class="chat-panel" aria-labelledby="chat-heading">
+        <div class="section-heading">
+          <h2 id="chat-heading">Your AI companion</h2>
+          <span class="status-badge">Not connected yet</span>
+        </div>
+
+        <p id="chat-notice" class="helper-text">
+          General conversation and trip-aware assistance will be available
+          after we connect the AI backend.
+        </p>
+
+        <div
+          id="chat-messages"
+          role="log"
+          aria-live="polite"
+          aria-label="Chat messages"
+        ></div>
+
+        <form id="chat-form">
+          <label for="chat-input">Your message</label>
+
+          <textarea
+            id="chat-input"
+            rows="3"
+            placeholder="Ask about your trip..."
+            aria-describedby="chat-notice"
+            disabled
+          ></textarea>
+
+          <button class="primary-button" type="submit" disabled>
+            Send message
+          </button>
+        </form>
+      </section>
+    </details>
+
+    <div class="workspace">
+      <!-- Trip form -->
+      <section id="planner" class="card">
+        <p class="eyebrow">01 / THE STARTING POINT</p>
+        <h2>Make it your trip</h2>
+
+        <p class="section-description">
+          A few details to start your next adventure.
+        </p>
+
+        <form id="trip-form">
+          <div class="form-field">
+            <label for="origin">Leaving from</label>
+            <input
+              id="origin"
+              name="origin"
+              type="text"
+              placeholder="Mumbai"
+              maxlength="100"
+              required
+            >
+          </div>
+
+          <div class="form-field">
+            <label for="destination">Destination</label>
+            <input
+              id="destination"
+              name="destination"
+              type="text"
+              placeholder="Goa"
+              maxlength="100"
+              required
+            >
+          </div>
+
+          <div class="form-row">
+            <div class="form-field">
+              <label for="start-date">Start date</label>
+              <input
+                id="start-date"
+                name="startDate"
+                type="date"
+                required
+              >
+            </div>
+
+            <div class="form-field">
+              <label for="end-date">End date</label>
+              <input
+                id="end-date"
+                name="endDate"
+                type="date"
+                required
+              >
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-field">
+              <label for="travellers">Travellers</label>
+              <input
+                id="travellers"
+                name="travellers"
+                type="number"
+                min="1"
+                max="20"
+                step="1"
+                value="2"
+                required
+              >
+            </div>
+
+            <div class="form-field">
+              <label for="budget">Total budget (₹)</label>
+              <input
+                id="budget"
+                name="budget"
+                type="number"
+                min="1"
+                max="10000000"
+                step="1"
+                placeholder="50000"
+                aria-describedby="budget-help"
+                required
+              >
+            </div>
+          </div>
+
+          <p id="budget-help" class="helper-text">
+            Total for all travellers together.
+          </p>
+
+          <div class="form-field">
+            <label for="travel-style">Travel style</label>
+
+            <select id="travel-style" name="travelStyle">
+              <option value="balanced">A little of everything</option>
+              <option value="relaxed">Slow and relaxed</option>
+              <option value="adventure">Adventure and outdoors</option>
+              <option value="culture">Culture and food</option>
+            </select>
+          </div>
+
+          <button
+            id="plan-button"
+            class="primary-button"
+            type="submit"
+            disabled
+          >
+            Create trip overview
+          </button>
+
+          <p id="planning-notice" class="helper-text" role="status">
+            JavaScript must load to enable planning.
+          </p>
+        </form>
+      </section>
+
+      <!-- Trip overview -->
+      <section id="itinerary" aria-labelledby="overview-heading">
+        <div class="results-heading">
+          <div>
+            <p class="eyebrow">02 / YOUR TRIP, TOGETHER</p>
+
+            <h2 id="overview-heading">Your trip overview</h2>
+
+            <p id="trip-subtitle" class="section-description">
+              Your next adventure starts with a plan.
+            </p>
+          </div>
+
+          <span id="trip-status" class="status-badge">No trip yet</span>
+        </div>
+
+        <div class="budget-summary">
+          <article class="summary-card">
+            <h3>Total budget</h3>
+            <p id="total-budget">—</p>
+          </article>
+
+          <article class="summary-card">
+            <h3>Recorded spending</h3>
+            <p id="total-spent">—</p>
+          </article>
+
+          <article class="summary-card balance-card">
+            <h3>Money remaining</h3>
+            <p id="remaining-budget">—</p>
+          </article>
+        </div>
+
+        <section class="card budget-card">
+          <div class="section-heading">
+            <h3>A place for every rupee</h3>
+            <span class="subtle-label">Suggested allocation</span>
+          </div>
+
+          <div id="budget-bar" class="budget-bar" hidden></div>
+
+          <div id="budget-allocation">
+            <p class="helper-text">
+              Create a trip to see your spending targets.
+            </p>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-heading">
+            <h3>Your day-by-day itinerary</h3>
+          </div>
+
+          <div id="itinerary-content">
+            <div class="empty-state">
+              <h4>A little planning goes a long way.</h4>
+              <p>Your itinerary will appear here.</p>
+            </div>
+          </div>
+        </section>
+      </section>
+    </div>
+
+    <!-- Expense tracker -->
+    <section id="expenses" class="card expenses-card">
+      <p class="eyebrow">03 / KEEP YOUR TRIP IN BALANCE</p>
+      <h2>The little things add up.</h2>
+
+      <p class="section-description">
+        Record what you spend. See what’s left.
+      </p>
+
+      <form id="expense-form">
+        <div class="form-field">
+          <label for="expense-description">What did you pay for?</label>
+
+          <input
+            id="expense-description"
+            name="description"
+            type="text"
+            placeholder="Lunch by the beach"
+            maxlength="100"
+            required
+          >
+        </div>
+
+        <div class="form-field">
+          <label for="expense-category">Category</label>
+
+          <select id="expense-category" name="category">
+            <option value="transport">Transport</option>
+            <option value="stay">Stay</option>
+            <option value="food">Food</option>
+            <option value="activities">Activities</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="expense-amount">Amount (₹)</label>
+
+          <input
+            id="expense-amount"
+            name="amount"
+            type="number"
+            min="0.01"
+            max="10000000"
+            step="0.01"
+            placeholder="650"
+            required
+          >
+        </div>
+
+        <button
+          id="expense-button"
+          class="primary-button"
+          type="submit"
+          disabled
+        >
+          Add expense
+        </button>
+      </form>
+
+      <p id="expense-notice" class="helper-text" role="status">
+        Create a trip first.
+      </p>
+
+      <div id="expense-list" class="expense-empty">
+        <p>Your recorded expenses will appear here.</p>
+      </div>
+    </section>
+
+    <p id="action-status" class="sr-only" role="status"></p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-main">
+      <a href="#" class="footer-logo">TripTally.</a>
+      <p>Plan your trip. Make every rupee count.</p>
+    </div>
+
+    <small>
+      Photo:
+      <a
+        href="https://commons.wikimedia.org/wiki/File:Colva_Beach,_Goa_(2).jpg"
+        target="_blank"
+        rel="noopener"
+      >robinn / Wikimedia Commons</a>
+      ·
+      <a
+        href="https://creativecommons.org/licenses/by-sa/2.0/"
+        target="_blank"
+        rel="noopener"
+      >CC BY-SA 2.0</a>
+      · Cropped in display
+    </small>
+  </footer>
+</body>
+</html>

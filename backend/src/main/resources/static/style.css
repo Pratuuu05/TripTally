@@ -1,0 +1,932 @@
+/* 1. Theme and base styles */
+
+:root {
+  --primary: #173c3c;
+  --accent: #c4ef88;
+  --background: #f5f8f6;
+  --muted: #627570;
+  --border: #dce5df;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 24px;
+}
+
+body {
+  margin: 0;
+  color: var(--primary);
+  background: var(--background);
+  font: 16px/1.6 "Segoe UI", Arial, sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+p {
+  margin-top: 0;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+  line-height: 1.3;
+}
+
+h2 {
+  font-size: 1.6rem;
+}
+
+h3 {
+  font-size: 1.05rem;
+}
+
+:focus-visible {
+  outline: 3px solid #467c39;
+  outline-offset: 4px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* 2. Navigation */
+
+.site-header {
+  max-width: 1320px;
+  margin: auto;
+  padding: 26px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.7rem;
+  font-weight: 800;
+  letter-spacing: -1px;
+  text-decoration: none;
+}
+
+.logo-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  color: var(--accent);
+  background: var(--primary);
+  border-radius: 10px;
+}
+
+.logo-dot {
+  color: #6c993f;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+}
+
+nav a {
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+/* 3. Introduction */
+
+main {
+  max-width: 1280px;
+  margin: auto;
+  padding: 40px 24px;
+}
+
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 40px;
+  margin-bottom: 30px;
+}
+
+.eyebrow {
+  margin-bottom: 14px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+}
+
+.intro h1 {
+  margin-bottom: 20px;
+  font-size: clamp(2.5rem, 4.5vw, 3.7rem);
+  letter-spacing: -2px;
+}
+
+.intro h1 em {
+  font-family: Georgia, serif;
+  font-weight: 400;
+}
+
+.intro-description {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1.05rem;
+}
+
+.destination-card {
+  position: relative;
+  isolation: isolate;
+  height: 270px;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--primary);
+}
+
+.destination-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.destination-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    transparent 20%,
+    rgba(10, 35, 35, 0.82)
+  );
+}
+
+.destination-card figcaption {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  left: 24px;
+  z-index: 1;
+  color: white;
+}
+
+.destination-card figcaption p {
+  margin-bottom: 8px;
+  font-size: 0.75rem;
+  letter-spacing: 1.5px;
+}
+
+.destination-card h2 {
+  margin-bottom: 6px;
+  font-size: 2rem;
+}
+
+.destination-card figcaption span {
+  font-size: 0.875rem;
+}
+
+/* 4. Inline chatbot */
+
+.chat-widget {
+  margin-bottom: 32px;
+}
+
+.chat-widget > summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 22px;
+  background: white;
+  border: 1px solid #cbdccf;
+  border-radius: 16px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.chat-widget > summary::-webkit-details-marker,
+.day-summary::-webkit-details-marker {
+  display: none;
+}
+
+.chat-widget > summary:hover {
+  border-color: #709b76;
+}
+
+.assistant-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  background: #edf5e8;
+  border-radius: 12px;
+  font-size: 1.5rem;
+}
+
+.assistant-label {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.assistant-label > span {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.chat-toggle::before {
+  content: "+";
+  font-size: 1.6rem;
+}
+
+.chat-widget[open] .chat-toggle::before {
+  content: "−";
+}
+
+.chat-widget[open] > summary {
+  border-radius: 16px 16px 0 0;
+}
+
+.chat-panel {
+  padding: 24px;
+  background: white;
+  border: 1px solid #cbdccf;
+  border-top: none;
+  border-radius: 0 0 16px 16px;
+}
+
+#chat-form {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+#chat-form button {
+  justify-self: end;
+}
+
+#chat-messages:empty {
+  display: none;
+}
+
+/* 5. Layout and forms */
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  align-items: start;
+  gap: 30px;
+}
+
+.workspace > * {
+  min-width: 0;
+}
+
+.card {
+  padding: 26px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.card > h2 {
+  margin-bottom: 8px;
+}
+
+.section-description {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.section-heading,
+.results-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.section-heading h2,
+.section-heading h3 {
+  margin: 0;
+}
+
+.results-heading h2 {
+  margin-bottom: 8px;
+  font-size: 1.8rem;
+}
+
+.results-heading .eyebrow {
+  margin-bottom: 10px;
+}
+
+.subtle-label,
+.helper-text {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.helper-text {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.status-badge {
+  padding: 5px 11px;
+  color: #4f6256;
+  background: #eaf0e8;
+  border-radius: 30px;
+  font-size: 0.75rem;
+}
+
+#trip-form {
+  display: grid;
+  gap: 18px;
+  margin-top: 26px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  color: var(--primary);
+  background: white;
+  border: 1px solid #cbd8cf;
+  border-radius: 8px;
+}
+
+input,
+select {
+  min-height: 46px;
+}
+
+textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #74827c;
+}
+
+textarea:disabled {
+  background: #f0f3f0;
+}
+
+.primary-button {
+  min-height: 46px;
+  padding: 12px 20px;
+  color: white;
+  background: var(--primary);
+  border: 0;
+  border-radius: 9px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary-button:hover:not(:disabled) {
+  background: #285b55;
+}
+
+.primary-button:disabled {
+  color: #53655d;
+  background: #dfe7e1;
+  cursor: not-allowed;
+}
+
+/* 6. Budget overview */
+
+.budget-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.summary-card {
+  padding: 21px 18px;
+  background: #e8efea;
+  border-radius: 14px;
+}
+
+.summary-card h3 {
+  margin-bottom: 14px;
+  color: #4e6358;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.summary-card p {
+  margin: 0;
+  font-size: clamp(1.2rem, 2vw, 1.7rem);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.balance-card {
+  color: var(--accent);
+  background: var(--primary);
+}
+
+.balance-card h3 {
+  color: #e0edd9;
+}
+
+.budget-card {
+  margin-bottom: 22px;
+}
+
+.budget-bar {
+  display: flex;
+  gap: 3px;
+  height: 9px;
+  margin: 18px 0;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.budget-bar > span {
+  min-width: 0;
+}
+
+.allocation-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.875rem;
+}
+
+.allocation-row:last-child {
+  border: 0;
+}
+
+.allocation-row strong {
+  text-align: right;
+}
+
+/* 7. Compact expandable itinerary */
+
+.empty-state {
+  padding: 28px 18px;
+  text-align: center;
+  background: var(--background);
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+}
+
+.empty-state h4 {
+  margin-bottom: 10px;
+}
+
+.empty-state p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.itinerary-notice {
+  margin-bottom: 18px;
+  padding: 12px;
+  color: var(--muted);
+  background: var(--background);
+  border-radius: 8px;
+  font-size: 0.8rem;
+}
+
+.itinerary-day {
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.day-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px;
+  list-style: none;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.day-summary:hover {
+  background: #f2f6ef;
+}
+
+.day-heading {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  gap: 12px;
+}
+
+.day-number {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  background: #eaf2e2;
+  border-radius: 50%;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.day-heading h4 {
+  margin: 3px 0;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
+.day-meta {
+  display: block;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.day-edit-label {
+  flex-shrink: 0;
+  padding: 6px 9px;
+  background: #edf3e8;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.day-edit-label::before {
+  content: "Edit day +";
+}
+
+.itinerary-day[open] .day-edit-label::before {
+  content: "Close −";
+}
+
+.itinerary-day[open] .day-summary {
+  border-bottom: 1px solid var(--border);
+  border-radius: 12px 12px 0 0;
+}
+
+.activity-card {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr);
+  gap: 6px 12px;
+  margin: 0 15px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.activity-card:last-child {
+  border-bottom: 0;
+}
+
+.activity-time {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  padding-top: 3px;
+  color: #52694d;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.activity-card h5 {
+  grid-column: 2;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.activity-card p {
+  grid-column: 2;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.activity-actions {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.activity-actions a,
+.activity-actions button,
+.remove-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 5px 9px;
+  color: var(--primary);
+  background: #f1f5ef;
+  border: 1px solid #d7e2d2;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 0.75rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.activity-actions a:hover,
+.activity-actions button:hover {
+  background: #e3eddd;
+}
+
+.is-skipped h5 {
+  color: var(--muted);
+}
+
+/* 8. Expense tracker */
+
+.expenses-card {
+  margin-top: 32px;
+}
+
+#expense-form {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 2fr)
+    minmax(0, 1fr)
+    minmax(0, 1fr)
+    auto;
+  align-items: end;
+  gap: 16px;
+  margin: 24px 0 14px;
+}
+
+#expense-list {
+  margin-top: 22px;
+}
+
+.expense-empty {
+  padding: 24px;
+  text-align: center;
+  background: var(--background);
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+}
+
+.expense-empty p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.expense-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.expense-details {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.remove-button {
+  color: #873e34;
+  background: white;
+  border-color: #dbc9c5;
+}
+
+.remove-button:hover {
+  background: #fcf1ef;
+}
+
+/* 9. Footer and accessibility */
+
+.site-footer {
+  max-width: 1232px;
+  margin: auto;
+  padding: 24px 24px 32px;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+}
+
+.footer-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.footer-logo {
+  color: var(--primary);
+  font-size: 1.3rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.footer-main p {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.site-footer small {
+  display: block;
+  margin-top: 16px;
+  font-size: 0.75rem;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* 10. Responsive layout */
+
+@media (max-width: 1050px) {
+  .workspace {
+    grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+    gap: 22px;
+  }
+
+  .card {
+    padding: 22px;
+  }
+
+  .budget-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .summary-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .summary-card h3 {
+    margin: 0;
+  }
+
+  #expense-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .site-header {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 20px;
+    gap: 16px;
+  }
+
+  nav {
+    gap: 20px;
+  }
+
+  main {
+    padding: 28px 16px;
+  }
+
+  .intro,
+  .workspace {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .intro h1 {
+    letter-spacing: -1px;
+  }
+
+  .destination-card {
+    height: 230px;
+  }
+
+  .chat-widget > summary {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .chat-panel {
+    padding: 18px;
+  }
+
+  .assistant-label > span {
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .form-row,
+  #expense-form {
+    grid-template-columns: 1fr;
+  }
+
+  .day-summary {
+    flex-wrap: wrap;
+  }
+
+  .day-heading {
+    flex-basis: 100%;
+  }
+
+  .day-edit-label {
+    margin-left: 50px;
+  }
+
+  .activity-card {
+    grid-template-columns: 1fr;
+  }
+
+  .activity-time,
+  .activity-card h5,
+  .activity-card p,
+  .activity-actions {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .expense-row {
+    flex-wrap: wrap;
+  }
+
+  .expense-details {
+    flex-basis: 100%;
+  }
+
+  .remove-button {
+    margin-left: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
