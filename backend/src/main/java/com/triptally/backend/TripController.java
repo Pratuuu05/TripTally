@@ -15,9 +15,11 @@ import java.util.Set;
 public class TripController {
 
     private final TripRepository tripRepository;
+    private final TripService tripService;
 
-    public TripController(TripRepository tripRepository) {
+    public TripController(TripRepository tripRepository, TripService tripService) {
         this.tripRepository = tripRepository;
+        this.tripService = tripService;
     }
 
     // GET: read saved trips
@@ -33,6 +35,13 @@ public class TripController {
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Trip not found"
                 ));
+    }
+
+    // DELETE: remove a trip together with its expenses
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteTrip(@PathVariable("id") Long id) {
+        tripService.delete(id);
+        return ResponseEntity.noContent().build();
     }
 
     // POST: validate and save a new trip

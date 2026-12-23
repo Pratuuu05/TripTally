@@ -9,4 +9,6 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
     List<Expense> findByTrip_IdOrderByIdAsc(Long tripId);
 
     Optional<Expense> findByIdAndTrip_Id(Long id, Long tripId);
+
+    void deleteByTrip_Id(Long tripId);
 }
