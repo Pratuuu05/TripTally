@@ -78,7 +78,7 @@
       <section class="chat-panel" aria-labelledby="chat-heading">
         <div class="section-heading">
           <h2 id="chat-heading">Your AI companion</h2>
-          <span class="status-badge">Not connected yet</span>
+          <span class="status-badge">Live</span>
         </div>
 
         <p id="chat-notice" class="helper-text">
@@ -101,10 +101,9 @@
             rows="3"
             placeholder="Ask about your trip..."
             aria-describedby="chat-notice"
-            disabled
           ></textarea>
 
-          <button class="primary-button" type="submit" disabled>
+          <button class="primary-button" type="submit">
             Send message
           </button>
         </form>
@@ -288,6 +287,24 @@
               <p>Your itinerary will appear here.</p>
             </div>
           </div>
+        </section>
+
+        <section class="card" id="ai-planner">
+          <div class="section-heading">
+            <h3>AI trip planner</h3>
+            <span id="ai-status" class="status-badge">Save a trip first</span>
+          </div>
+
+          <p class="helper-text">
+            Generates a day-by-day plan for any destination, sized to your budget.
+          </p>
+
+          <button id="ai-generate" class="primary-button" type="button" disabled>
+            Generate with AI
+          </button>
+
+          <p id="ai-message" class="helper-text" role="status"></p>
+          <div id="ai-itinerary"></div>
         </section>
       </section>
     </div>

@@ -386,7 +386,7 @@ $("#start-date").addEventListener("change", () => {
 
 $("#planning-notice").textContent =
   "Create an overview, then save your trip to record expenses. " +
-  "Goa activities are curated suggestions. AI, bookings and payments are not connected.";
+  "Goa activities are curated suggestions, and the AI planner works for any destination. Bookings and payments are not connected.";
 
 function tripRequest(trip) {
   return {
@@ -590,7 +590,7 @@ function renderTrip() {
         "helper-text",
         `Curated activities for ${currentTrip.destination} are not available yet. ` +
           "Your budget and expense tracker still work. " +
-          "Enter Goa to try the itinerary."
+          "Use the AI planner below for a day-by-day plan."
       )
     );
 
@@ -974,6 +974,8 @@ function updateControls() {
       currentTrip.destination +
       ". Each change is saved automatically.";
   }
+
+  refreshAiControls();
 }
 
 function setBusy(value) {
@@ -994,7 +996,10 @@ async function apiRequest(path, options = {}) {
   }
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 15000);
+  const timer = setTimeout(
+    () => controller.abort(),
+    options.timeoutMs || 15000
+  );
 
   try {
     const response = await fetch(path, {
@@ -1021,6 +1026,18 @@ async function apiRequest(path, options = {}) {
       if (response.status >= 500) {
         message =
           "The backend returned an error (" + response.status + ").";
+      }
+
+      let serverMessage = "";
+
+      try {
+        serverMessage = (await response.json()).message || "";
+      } catch {
+        serverMessage = "";
+      }
+
+      if (serverMessage && [429, 502, 503].includes(response.status)) {
+        message = serverMessage;
       }
 
       const error = new Error(message);
@@ -1588,6 +1605,288 @@ function renderExpenses() {
     list.append(row);
   });
 }
+
+/* 10b. AI itinerary, chat and delete trip */
+
+const aiButton = $("#ai-generate");
+const aiStatus = $("#ai-status");
+const aiMessage = $("#ai-message");
+const aiBox = $("#ai-itinerary");
+let aiBusy = false;
+let aiLoadedFor = null;
+
+const deleteTripButton = element("button", "remove-button", "Delete this trip");
+deleteTripButton.type = "button";
+deleteTripButton.style.marginTop = "10px";
+refreshTripsButton.after(deleteTripButton);
+
+function setAiStatus(badge, message = "") {
+  aiStatus.textContent = badge;
+  aiMessage.textContent = message;
+}
+
+function clampRupees(value) {
+  const number = Math.round(Number(value));
+  return Number.isFinite(number)
+    ? Math.min(Math.max(number, 0), 10000000)
+    : 0;
+}
+
+function mapLink(query) {
+  const link = element("a", "", "View on map");
+  link.href =
+    "https://www.google.com/maps/search/?api=1&query=" +
+    encodeURIComponent(query);
+  link.target = "_blank";
+  link.rel = "noopener";
+  return link;
+}
+
+function renderAiItinerary(plan) {
+  aiBox.replaceChildren();
+
+  if (!plan || !Array.isArray(plan.days) || !plan.days.length) {
+    aiBox.append(
+      element("p", "helper-text", "No AI plan yet. Generate one for this trip.")
+    );
+    return;
+  }
+
+  let estimated = 0;
+
+  if (plan.summary) {
+    aiBox.append(element("p", "itinerary-notice", String(plan.summary)));
+  }
+
+  plan.days.forEach((day, index) => {
+    const items = Array.isArray(day.items) ? day.items : [];
+    const dayTotal = items.reduce(
+      (sum, item) => sum + clampRupees(item.estCostInr),
+      0
+    );
+
+    estimated += dayTotal;
+
+    const details = element("details", "itinerary-day");
+    details.open = index === 0;
+
+    const summary = element("summary", "day-summary");
+    const heading = element("div", "day-heading");
+    const text = element("div");
+
+    text.append(
+      element("h4", "", String(day.title || "Day " + (index + 1))),
+      element("span", "day-meta", "Estimated " + formatMoney(dayTotal * 100))
+    );
+
+    heading.append(
+      element("span", "day-number", String(index + 1).padStart(2, "0")),
+      text
+    );
+
+    summary.append(heading);
+    details.append(summary);
+
+    items.forEach((item) => {
+      const card = element("div", "activity-card");
+
+      card.append(
+        element("span", "activity-time", String(item.time || "")),
+        element("h5", "", String(item.title || "")),
+        element("p", "", String(item.description || ""))
+      );
+
+      const actions = element("div", "activity-actions");
+      const cost = clampRupees(item.estCostInr);
+
+      if (cost > 0) {
+        actions.append(
+          element("span", "helper-text", "About " + formatMoney(cost * 100))
+        );
+      }
+
+      actions.append(
+        mapLink(String(item.title || "") + " " + currentTrip.destination)
+      );
+
+      card.append(actions);
+      details.append(card);
+    });
+
+    aiBox.append(details);
+  });
+
+  const over = estimated * 100 > currentTrip.budget;
+
+  aiBox.prepend(
+    element(
+      "p",
+      over ? "itinerary-notice is-warning" : "itinerary-notice",
+      "AI estimate for the whole plan: " + formatMoney(estimated * 100) +
+        " against your budget of " + formatMoney(currentTrip.budget) +
+        (over
+          ? ". This plan is over budget: regenerate it or skip some activities."
+          : ". It fits your budget.")
+    )
+  );
+
+  if (Array.isArray(plan.tips) && plan.tips.length) {
+    const tips = element("ul", "ai-tips");
+
+    plan.tips.slice(0, 5).forEach((tip) => {
+      tips.append(element("li", "", String(tip)));
+    });
+
+    aiBox.append(tips);
+  }
+}
+
+async function loadAiItinerary(tripId) {
+  setAiStatus("Loading plan...");
+
+  try {
+    const saved = await apiRequest("/api/trips/" + tripId + "/itinerary");
+
+    if (tripId !== currentTripId) return;
+
+    renderAiItinerary(JSON.parse(saved.contentJson));
+    setAiStatus("AI plan ready");
+  } catch (error) {
+    if (tripId !== currentTripId) return;
+
+    renderAiItinerary(null);
+    setAiStatus(error.status === 404 ? "Not generated yet" : "Could not load plan");
+  }
+}
+
+// Called at the end of updateControls(), so it runs on every state change.
+function refreshAiControls() {
+  aiButton.disabled = aiBusy || apiBusy || currentTripId === null;
+  deleteTripButton.disabled = aiBusy || apiBusy || currentTripId === null;
+
+  if (currentTripId !== aiLoadedFor) {
+    aiLoadedFor = currentTripId;
+    aiBox.replaceChildren();
+    aiMessage.textContent = "";
+
+    if (currentTripId === null) {
+      aiStatus.textContent = "Save a trip first";
+    } else {
+      loadAiItinerary(currentTripId);
+    }
+  }
+}
+
+aiButton.addEventListener("click", async () => {
+  if (aiBusy || currentTripId === null) return;
+
+  const tripId = currentTripId;
+
+  aiBusy = true;
+  refreshAiControls();
+  setAiStatus("Planning...", "The AI is writing your plan. This can take up to a minute.");
+
+  try {
+    const saved = await apiRequest(
+      "/api/trips/" + tripId + "/itinerary/generate",
+      { method: "POST", timeoutMs: 120000 }
+    );
+
+    if (tripId === currentTripId) {
+      renderAiItinerary(JSON.parse(saved.contentJson));
+      setAiStatus("AI plan ready");
+    }
+  } catch (error) {
+    if (tripId === currentTripId) setAiStatus("Failed", error.message);
+  } finally {
+    aiBusy = false;
+    refreshAiControls();
+  }
+});
+
+deleteTripButton.addEventListener("click", async () => {
+  if (apiBusy || aiBusy || currentTripId === null) return;
+
+  const confirmed = window.confirm(
+    "Delete trip #" + currentTripId + " with all its expenses and its AI plan?"
+  );
+
+  if (!confirmed) return;
+
+  setBusy(true);
+
+  try {
+    await apiRequest("/api/trips/" + currentTripId, { method: "DELETE" });
+    window.location.reload();
+  } catch (error) {
+    databaseStatus.textContent = error.message;
+    setBusy(false);
+  }
+});
+
+/* Chat */
+
+const chatForm = $("#chat-form");
+const chatInput = $("#chat-input");
+const chatLog = $("#chat-messages");
+const chatHistory = [];
+let chatBusy = false;
+
+$("#chat-notice").textContent =
+  "Ask about your destination, budget or plans. Open a saved trip and the " +
+  "answers use its budget and spending.";
+
+function addChatBubble(role, text) {
+  const bubble = element("div", "chat-bubble " + role, text);
+  chatLog.append(bubble);
+  chatLog.scrollTop = chatLog.scrollHeight;
+  return bubble;
+}
+
+chatInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    chatForm.requestSubmit();
+  }
+});
+
+chatForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const message = chatInput.value.trim();
+
+  if (!message || chatBusy) return;
+
+  chatBusy = true;
+  chatInput.value = "";
+  addChatBubble("user", message);
+
+  const reply = addChatBubble("assistant", "Thinking...");
+
+  try {
+    const result = await apiRequest("/api/chat", {
+      ...writeOptions({
+        tripId: currentTripId,
+        message,
+        history: chatHistory.slice(-10)
+      }),
+      timeoutMs: 60000
+    });
+
+    reply.textContent = result.reply;
+
+    chatHistory.push(
+      { role: "user", content: message },
+      { role: "assistant", content: result.reply }
+    );
+  } catch (error) {
+    reply.textContent = error.message;
+    reply.classList.add("is-error");
+  } finally {
+    chatBusy = false;
+    chatLog.scrollTop = chatLog.scrollHeight;
+  }
+});
 
 /* 11. Initial load */
 

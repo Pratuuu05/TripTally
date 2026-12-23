@@ -930,3 +930,45 @@ textarea:disabled {
     scroll-behavior: auto;
   }
 }
+
+/* AI planner and chat */
+#chat-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 340px;
+  overflow-y: auto;
+  margin: 16px 0;
+}
+
+.chat-bubble {
+  max-width: 85%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.chat-bubble.user {
+  align-self: flex-end;
+  background: #194747;
+  color: #ffffff;
+}
+
+.chat-bubble.assistant {
+  align-self: flex-start;
+  background: #eef3ee;
+}
+
+.chat-bubble.is-error {
+  background: #fdecea;
+}
+
+.itinerary-notice.is-warning {
+  background: #fdecea;
+}
+
+.ai-tips {
+  margin: 16px 0 0;
+  padding-left: 20px;
+}
