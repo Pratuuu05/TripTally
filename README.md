@@ -4,7 +4,7 @@
 
 ![CI](https://github.com/Pratuuu05/TripTally/actions/workflows/ci.yml/badge.svg)
 
-**Live demo:** _add your link here after deploying_
+**Live demo:** https://triptally-vyu6.onrender.com
 
 ![Trip overview](docs/screenshots/overview.png)
 
