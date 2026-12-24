@@ -12,5 +12,5 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - run: chmod +x mvnw
-      - run: ./mvnw -B clean test
+          cache: maven
+      - run: mvn -B clean test
