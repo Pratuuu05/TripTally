@@ -20,7 +20,7 @@ public class ItineraryService {
             Reply with ONE JSON object and nothing else: no markdown, no commentary.
             All money is in Indian rupees (INR), as whole numbers.
             Use real, well-known places. Costs are realistic estimates, not quotes.
-            Keep the total of all estCostInr values at or below the budget you are given.
+            The total of all estCostInr values must stay below the budget you are given. Aim for about 85 percent of it.
             """;
 
     private final LlmClient llm;
@@ -123,6 +123,7 @@ public class ItineraryService {
                 - "category" is one of transport, stay, food, activities, other
                 - "estCostInr" is the cost for all travellers together, as a whole number
                 - include stay, food and local transport so the total is realistic
+                - add up every estCostInr before you answer; if the sum is above the budget, make the plan cheaper
                 - at most 3 short tips
                 """.formatted(days, clean(trip.getOrigin()), clean(trip.getDestination()),
                 trip.getStartDate(), trip.getEndDate(), trip.getTravellers(),

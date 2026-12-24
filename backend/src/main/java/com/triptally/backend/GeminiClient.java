@@ -60,25 +60,52 @@ public class GeminiClient implements LlmClient {
                 "contents", contents,
                 "generationConfig", Map.of("maxOutputTokens", Math.max(maxTokens * 2, 4096)));
 
-        try {
-            Map<String, Object> response = http.post()
-                    .uri(BASE + model + ":generateContent")
-                    .header("x-goog-api-key", apiKey)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body(body)
-                    .retrieve()
-                    .body(new ParameterizedTypeReference<Map<String, Object>>() { });
-            return firstText(response);
-        } catch (RestClientResponseException e) {
-            if (e.getStatusCode().value() == 429) {
-                throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
-                        "The free AI limit was reached. Wait a minute and try again.");
+        // Free Gemini models are sometimes busy (503). Retry a few times before giving up.
+        int attempts = 3;
+
+        for (int attempt = 1; attempt <= attempts; attempt++) {
+            try {
+                Map<String, Object> response = http.post()
+                        .uri(BASE + model + ":generateContent")
+                        .header("x-goog-api-key", apiKey)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body(body)
+                        .retrieve()
+                        .body(new ParameterizedTypeReference<Map<String, Object>>() { });
+                return firstText(response);
+            } catch (RestClientResponseException e) {
+                int status = e.getStatusCode().value();
+                boolean busy = status == 500 || status == 502 || status == 503 || status == 504;
+
+                if (busy && attempt < attempts) {
+                    pause(attempt * 3000L);
+                    continue;
+                }
+                if (status == 429) {
+                    throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
+                            "The free AI limit was reached. Wait a minute and try again.");
+                }
+                if (busy) {
+                    throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
+                            "The AI service is busy right now. Please try again in a minute.");
+                }
+                throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
+                        "The AI provider returned an error (" + status + ").");
+            } catch (RestClientException e) {
+                throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
+                        "Could not reach the AI provider. Please try again.");
             }
-            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
-                    "The AI provider returned an error (" + e.getStatusCode().value() + ").");
-        } catch (RestClientException e) {
-            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
-                    "Could not reach the AI provider. Please try again.");
+        }
+
+        throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
+                "The AI service is busy right now. Please try again in a minute.");
+    }
+
+    private static void pause(long millis) {
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         }
     }
 
