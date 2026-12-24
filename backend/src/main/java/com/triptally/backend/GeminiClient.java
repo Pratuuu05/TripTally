@@ -16,11 +16,15 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.server.ResponseStatusException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 // Used only when llm.provider=gemini (set LLM_PROVIDER=gemini).
 @Component
 @ConditionalOnProperty(name = "llm.provider", havingValue = "gemini")
 public class GeminiClient implements LlmClient {
+
+    private static final Logger log = LoggerFactory.getLogger(GeminiClient.class);
 
     private static final String BASE =
             "https://generativelanguage.googleapis.com/v1beta/models/";
@@ -35,7 +39,10 @@ public class GeminiClient implements LlmClient {
         this.model = model;
 
         JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(
-                HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build());
+                HttpClient.newBuilder()
+                        .version(HttpClient.Version.HTTP_1_1)
+                        .connectTimeout(Duration.ofSeconds(10))
+                        .build());
         factory.setReadTimeout(Duration.ofSeconds(90));
 
         this.http = RestClient.builder().requestFactory(factory).build();
@@ -75,6 +82,7 @@ public class GeminiClient implements LlmClient {
                 return firstText(response);
             } catch (RestClientResponseException e) {
                 int status = e.getStatusCode().value();
+                log.warn("Gemini returned HTTP {}", status);
                 boolean busy = status == 500 || status == 502 || status == 503 || status == 504;
 
                 if (busy && attempt < attempts) {
@@ -92,6 +100,7 @@ public class GeminiClient implements LlmClient {
                 throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
                         "The AI provider returned an error (" + status + ").");
             } catch (RestClientException e) {
+                log.warn("Gemini request failed: {}", e.toString());
                 throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
                         "Could not reach the AI provider. Please try again.");
             }
